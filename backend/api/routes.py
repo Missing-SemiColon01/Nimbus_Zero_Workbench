@@ -75,13 +75,37 @@ def _process_incoming_documents(documents: list[str], uploads_dir: Path) -> tupl
             ext = ".pdf"
             if "pdf" in meta:
                 ext = ".pdf"
+            elif "word" in meta or "docx" in meta or "document" in meta:
+                ext = ".docx"
+            elif "sheet" in meta or "excel" in meta or "xlsx" in meta or "spreadsheet" in meta:
+                ext = ".xlsx"
+            elif "presentation" in meta or "powerpoint" in meta or "pptx" in meta:
+                ext = ".pptx"
             elif "text" in meta or "plain" in meta:
                 ext = ".txt"
             elif "csv" in meta:
                 ext = ".csv"
+            elif "json" in meta:
+                ext = ".json"
+            elif "markdown" in meta or "md" in meta:
+                ext = ".md"
             elif "image" in meta:
                 ext = ".png"
-            file_name = f"upload_{uuid.uuid4().hex[:8]}{ext}"
+
+            file_name = None
+            if "name=" in meta:
+                try:
+                    import urllib.parse
+                    raw_name = meta.split("name=", 1)[1].split(";", 1)[0]
+                    decoded_name = urllib.parse.unquote(raw_name)
+                    safe_name = Path(decoded_name).name
+                    if safe_name and safe_name not in {".", ".."}:
+                        file_name = f"upload_{uuid.uuid4().hex[:6]}_{safe_name}"
+                except Exception:
+                    pass
+            if not file_name:
+                file_name = f"upload_{uuid.uuid4().hex[:8]}{ext}"
+
             file_path = uploads_dir / file_name
             try:
                 file_bytes = base64.b64decode(b64_data)
@@ -134,6 +158,65 @@ def _process_incoming_documents(documents: list[str], uploads_dir: Path) -> tupl
             except Exception as e:
                 logger.warning("Failed to extract text from PDF %s: %s", path_str, e)
                 extracted_texts.append(f"--- Document located at {p} ---")
+        elif p.suffix.lower() == ".docx":
+            try:
+                import docx
+                doc_file = docx.Document(str(p))
+                paragraphs = [par.text.strip() for par in doc_file.paragraphs if par.text.strip()]
+                if paragraphs:
+                    extracted_texts.append(f"--- Document Content: {p.name} ---\n" + "\n".join(paragraphs))
+                else:
+                    extracted_texts.append(f"--- Document located at {p} ---")
+            except Exception as e:
+                logger.warning("Failed to extract text from DOCX %s: %s", path_str, e)
+                extracted_texts.append(f"--- Document located at {p} ---")
+        elif p.suffix.lower() in {".xlsx", ".xls"}:
+            try:
+                import zipfile, xml.etree.ElementTree as ET
+                with zipfile.ZipFile(str(p)) as z:
+                    shared_strings = []
+                    if "xl/sharedStrings.xml" in z.namelist():
+                        root = ET.fromstring(z.read("xl/sharedStrings.xml"))
+                        for si in root.findall("{http://schemas.openxmlformats.org/spreadsheetml/2006/main}si"):
+                            text = "".join(t.text or "" for t in si.iter("{http://schemas.openxmlformats.org/spreadsheetml/2006/main}t"))
+                            shared_strings.append(text)
+                    lines = []
+                    sheet_files = [n for n in z.namelist() if n.startswith("xl/worksheets/sheet") and n.endswith(".xml")]
+                    for sheet_file in sheet_files[:3]:
+                        root = ET.fromstring(z.read(sheet_file))
+                        for row in root.iter("{http://schemas.openxmlformats.org/spreadsheetml/2006/main}row"):
+                            row_vals = []
+                            for c in row.findall("{http://schemas.openxmlformats.org/spreadsheetml/2006/main}c"):
+                                val = c.find("{http://schemas.openxmlformats.org/spreadsheetml/2006/main}v")
+                                t = c.get("t")
+                                if val is not None and val.text:
+                                    if t == "s" and int(val.text) < len(shared_strings):
+                                        row_vals.append(shared_strings[int(val.text)])
+                                    else:
+                                        row_vals.append(val.text)
+                            if row_vals:
+                                lines.append(" | ".join(row_vals))
+                    if lines:
+                        extracted_texts.append(f"--- Document Content: {p.name} (Spreadsheet) ---\n" + "\n".join(lines[:100]))
+            except Exception as e:
+                logger.warning("Failed to extract text from spreadsheet %s: %s", path_str, e)
+                extracted_texts.append(f"--- Document located at {p} ---")
+        elif p.suffix.lower() in {".pptx", ".ppt"}:
+            try:
+                import zipfile, xml.etree.ElementTree as ET
+                with zipfile.ZipFile(str(p)) as z:
+                    lines = []
+                    slide_files = sorted([n for n in z.namelist() if n.startswith("ppt/slides/slide") and n.endswith(".xml")])
+                    for idx, slide_name in enumerate(slide_files, 1):
+                        root = ET.fromstring(z.read(slide_name))
+                        texts = [elem.text for elem in root.iter("{http://schemas.openxmlformats.org/drawingml/2006/main}t") if elem.text]
+                        if texts:
+                            lines.append(f"[Slide {idx}]\n" + "\n".join(texts))
+                    if lines:
+                        extracted_texts.append(f"--- Document Content: {p.name} (Presentation) ---\n" + "\n\n".join(lines))
+            except Exception as e:
+                logger.warning("Failed to extract text from presentation %s: %s", path_str, e)
+                extracted_texts.append(f"--- Document located at {p} ---")
         elif p.suffix.lower() in {".txt", ".csv", ".md", ".json"}:
             try:
                 content = p.read_text(errors="replace")
@@ -154,14 +237,34 @@ def _process_incoming_images(images: list[str], uploads_dir: Path) -> tuple[list
     for img in images:
         if not img or not isinstance(img, str):
             continue
-        if img.startswith("data:") and ";base64," in img:
-            meta, b64_data = img.split(";base64,", 1)
+        if img.startswith("data:") and "," in img:
+            meta, b64_data = img.split(",", 1)
             ext = ".png"
             if "jpeg" in meta or "jpg" in meta:
                 ext = ".jpg"
             elif "webp" in meta:
                 ext = ".webp"
-            file_name = f"image_{uuid.uuid4().hex[:8]}{ext}"
+            elif "gif" in meta:
+                ext = ".gif"
+            elif "svg" in meta:
+                ext = ".svg"
+            elif "bmp" in meta:
+                ext = ".bmp"
+
+            file_name = None
+            if "name=" in meta:
+                try:
+                    import urllib.parse
+                    raw_name = meta.split("name=", 1)[1].split(";", 1)[0]
+                    decoded_name = urllib.parse.unquote(raw_name)
+                    safe_name = Path(decoded_name).name
+                    if safe_name and safe_name not in {".", ".."}:
+                        file_name = f"image_{uuid.uuid4().hex[:6]}_{safe_name}"
+                except Exception:
+                    pass
+            if not file_name:
+                file_name = f"image_{uuid.uuid4().hex[:8]}{ext}"
+
             file_path = uploads_dir / file_name
             try:
                 file_bytes = base64.b64decode(b64_data)
@@ -173,7 +276,16 @@ def _process_incoming_images(images: list[str], uploads_dir: Path) -> tuple[list
         elif Path(img).exists():
             disk_paths.append(str(Path(img).resolve()))
         else:
-            b64_list.append(img)
+            clean_b64 = img.split(",", 1)[1] if (img.startswith("data:") and "," in img) else img
+            file_name = f"image_{uuid.uuid4().hex[:8]}.png"
+            file_path = uploads_dir / file_name
+            try:
+                file_bytes = base64.b64decode(clean_b64)
+                file_path.write_bytes(file_bytes)
+                disk_paths.append(str(file_path.resolve()))
+                b64_list.append(clean_b64)
+            except Exception as e:
+                logger.warning("Failed to decode raw base64 image: %s", e)
     return b64_list, disk_paths
 
 
@@ -286,6 +398,12 @@ async def create_task(payload: TaskCreate, request: Request):
     user_request = payload.request
     if doc_context:
         user_request = f"{payload.request}\n\n[Attached Document Context]:\n{doc_context}"
+    if image_paths:
+        img_notifications = "\n".join(
+            f"[Attached Image: {p}] (Use vision.analyze with image_path='{p}' to inspect this image)"
+            for p in image_paths
+        )
+        user_request = f"{user_request}\n\n{img_notifications}"
 
     # Artifact detection is centralized with the agent's existing artifact
     # orchestration.  It honors task_type (report/artifact) and all supported
@@ -316,6 +434,7 @@ async def create_task(payload: TaskCreate, request: Request):
             errors=result.errors,
             approval_required=result.approval_required,
             approval_requests=result.approval_requests,
+            messages=[],
         )
 
     required_capabilities = payload.required_capabilities
@@ -330,7 +449,7 @@ async def create_task(payload: TaskCreate, request: Request):
         sig = inspect.signature(request.app.state.agent.run)
         if "messages" in sig.parameters or any(p.kind == inspect.Parameter.VAR_KEYWORD for p in sig.parameters.values()):
             messages = list(payload.messages or [])
-            if messages and doc_context:
+            if messages and (doc_context or image_paths):
                 for idx in range(len(messages) - 1, -1, -1):
                     m = messages[idx]
                     role = getattr(m, "role", None) or (m.get("role") if isinstance(m, dict) else "")
@@ -378,6 +497,18 @@ async def create_task(payload: TaskCreate, request: Request):
         errors=state.errors,
         approval_required=state.approval_required,
         approval_requests=state.approval_requests,
+        messages=[
+            ChatMessage(
+                role=m.role if hasattr(m, "role") else m.get("role", "assistant"),
+                content=m.content if hasattr(m, "content") else m.get("content", ""),
+                images=getattr(m, "images", []) or (m.get("images") if isinstance(m, dict) else []) or [],
+                tool_calls=[
+                    tc if isinstance(tc, dict) else (tc.to_dict() if hasattr(tc, "to_dict") else {"name": getattr(tc, "name", ""), "arguments": getattr(tc, "arguments", {})})
+                    for tc in (getattr(m, "tool_calls", []) or (m.get("tool_calls") if isinstance(m, dict) else []) or [])
+                ],
+            )
+            for m in (state.messages or [])
+        ],
     )
 
 
@@ -404,12 +535,34 @@ async def stream_task(payload: TaskCreate, request: Request) -> StreamingRespons
     async def _run_task() -> None:
         """Run in background — push events; always emit done on exit."""
         try:
+            uploads_dir: Path = settings.data_dir / "uploads"
+            document_paths = []
+            for dp in payload.document_paths:
+                try:
+                    document_paths.append(str(_resolve_inside(uploads_dir, dp)))
+                except HTTPException:
+                    document_paths.append(dp)
+
+            raw_docs = [*payload.documents, *document_paths]
+            documents, doc_context = _process_incoming_documents(raw_docs, uploads_dir)
+            images, image_paths = _process_incoming_images(payload.images or [], uploads_dir)
+
+            user_request = payload.request
+            if doc_context:
+                user_request = f"{payload.request}\n\n[Attached Document Context]:\n{doc_context}"
+            if image_paths:
+                img_notifications = "\n".join(
+                    f"[Attached Image: {p}] (Use vision.analyze with image_path='{p}' to inspect this image)"
+                    for p in image_paths
+                )
+                user_request = f"{user_request}\n\n{img_notifications}"
+
             artifact_intent = detect_artifact_intent(payload.request, payload.task_type)
             generate_artifact = getattr(agent, "generate_artifact", None)
 
             if artifact_intent is not None and callable(generate_artifact):
                 await generate_artifact(
-                    payload.request,
+                    user_request,
                     task_type=payload.task_type,
                     approved_tools=payload.approved_tools,
                     generation_mode=payload.generation_mode,
@@ -417,25 +570,11 @@ async def stream_task(payload: TaskCreate, request: Request) -> StreamingRespons
                     session_id=payload.session_id,
                 )
             else:
-                uploads_dir: Path = settings.data_dir / "uploads"
-                document_paths = []
-                for dp in payload.document_paths:
-                    try:
-                        document_paths.append(str(_resolve_inside(uploads_dir, dp)))
-                    except HTTPException:
-                        document_paths.append(dp)
-
-                raw_docs = [*payload.documents, *document_paths]
-                documents, doc_context = _process_incoming_documents(raw_docs, uploads_dir)
-                images, image_paths = _process_incoming_images(payload.images or [], uploads_dir)
-
-                user_request = payload.request
-                if doc_context:
-                    user_request = f"{payload.request}\n\n[Attached Document Context]:\n{doc_context}"
-
-                required_capabilities = payload.required_capabilities
+                required_capabilities = set(payload.required_capabilities)
+                if (images or image_paths) and payload.task_type is None and not payload.capabilities:
+                    required_capabilities.add("vision")
                 if documents and payload.task_type is None and not payload.capabilities:
-                    required_capabilities = {"document_understanding"}
+                    required_capabilities.add("document_understanding")
 
                 run_kwargs: dict[str, Any] = {
                     "images": images or image_paths,
@@ -446,7 +585,7 @@ async def stream_task(payload: TaskCreate, request: Request) -> StreamingRespons
                 sig = inspect.signature(agent.run)
                 if "messages" in sig.parameters or any(p.kind == inspect.Parameter.VAR_KEYWORD for p in sig.parameters.values()):
                     messages = list(payload.messages or [])
-                    if messages and doc_context:
+                    if messages and (doc_context or image_paths):
                         for idx in range(len(messages) - 1, -1, -1):
                             m = messages[idx]
                             role = getattr(m, "role", None) or (m.get("role") if isinstance(m, dict) else "")

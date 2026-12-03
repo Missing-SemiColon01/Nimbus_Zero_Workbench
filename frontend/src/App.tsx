@@ -80,6 +80,7 @@ function AppInner() {
   )
 
   useEffect(() => {
+    document.title = "Nimbus Zero"
     const handler = () => {
       const w = window.innerWidth
       setIsMobile(w < 768)
@@ -110,7 +111,7 @@ function AppInner() {
   }
 
   const isChatPage = location.pathname === "/"
-  const sessionTitle = activeSession?.title || "Sovereign AI Workbench"
+  const sessionTitle = activeSession?.title || "Nimbus Zero Workbench"
 
   function handleSidebarToggle() {
     if (isMobile) {
