@@ -3,7 +3,7 @@ import { useLocalStorage } from "./useLocalStorage"
 import type { Theme } from "../types"
 
 export function useTheme() {
-  const [theme, setTheme] = useLocalStorage<Theme>("sovereign-theme", "dark")
+  const [theme, setTheme] = useLocalStorage<Theme>("sovereign-theme", "light")
 
   useEffect(() => {
     document.documentElement.classList.remove("dark", "light")

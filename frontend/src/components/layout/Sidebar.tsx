@@ -9,8 +9,10 @@ import {
   Trash2,
   MessageSquare,
   Settings,
-  User,
+  PanelLeft,
+  ShieldCheck,
 } from "lucide-react"
+import { NimbusMark } from "../ui/NimbusMark"
 import { Modal } from "../ui/Modal"
 import { Tooltip } from "../ui/Tooltip"
 import { useToast } from "../ui/Toast"
@@ -120,19 +122,15 @@ export function Sidebar({
   if (collapsed) {
     return (
       <aside
-        className="flex flex-col items-center py-4 gap-3 border-r border-[var(--border-color)] bg-[var(--bg-sidebar)]"
-        style={{ width: 56 }}
+        className="nimbus-sidebar collapsed-sidebar flex flex-col items-center py-4 gap-3 border-r border-[var(--border-color)] bg-[var(--bg-sidebar)]"
+        style={{ width: 72 }}
       >
         <button
           onClick={onToggleCollapse}
           className="p-2 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-white/5 transition-colors"
           aria-label="Expand sidebar"
         >
-          <div className="w-4 h-4 flex flex-col gap-1 justify-center">
-            <div className="h-0.5 bg-current rounded" />
-            <div className="h-0.5 bg-current rounded" />
-            <div className="h-0.5 bg-current rounded" />
-          </div>
+          <PanelLeft size={17} />
         </button>
         <Tooltip content="New Session" side="right">
           <button
@@ -167,28 +165,17 @@ export function Sidebar({
   return (
     <>
       <aside
-        className="flex flex-col h-full bg-[var(--bg-sidebar)] border-r border-[var(--border-color)]"
-        style={{ width: 280 }}
+        className="nimbus-sidebar flex flex-col h-full bg-[var(--bg-sidebar)] border-r border-[var(--border-color)]"
+        style={{ width: 272 }}
       >
-        {/* Header */}
-        <div className="flex items-center justify-between px-4 py-4 border-b border-[var(--border-color)]">
+        <div className="sidebar-brand flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="w-7 h-7 rounded-lg bg-[var(--accent)] flex items-center justify-center flex-shrink-0">
-              <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-                <path
-                  d="M7 1L9.5 5.5H12L8.5 8.5L9.5 13L7 10.5L4.5 13L5.5 8.5L2 5.5H4.5L7 1Z"
-                  fill="white"
-                  fillRule="evenodd"
-                />
-              </svg>
-            </div>
+            <NimbusMark size={32} />
             <div>
-              <div className="text-sm font-semibold text-[var(--text-primary)] leading-tight">
+              <div className="brand-name text-[var(--text-primary)]">
                 Nimbus Zero
               </div>
-              <div className="text-[10px] font-medium tracking-widest text-[var(--text-muted)] uppercase leading-tight">
-                On-Premise
-              </div>
+              <div className="brand-caption">Private intelligence</div>
             </div>
           </div>
           <button
@@ -196,30 +183,21 @@ export function Sidebar({
             className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-white/5 transition-colors"
             aria-label="Collapse sidebar"
           >
-            <div className="w-4 h-4 flex flex-col gap-1 justify-center">
-              <div className="h-0.5 bg-current rounded" />
-              <div className="h-0.5 bg-current rounded" />
-              <div className="h-0.5 bg-current rounded" />
-            </div>
+            <PanelLeft size={17} />
           </button>
         </div>
 
-        {/* New Session */}
-        <div className="px-3 pt-3">
+        <div className="px-5 pt-5">
           <button
             onClick={() => setNewSessionModal(true)}
-            className="w-full flex items-center gap-2 px-3 py-2.5 rounded-lg border border-dashed border-[var(--border-color)] text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-all text-sm font-medium group"
+            className="new-session-button"
           >
-            <Plus
-              size={15}
-              className="group-hover:rotate-90 transition-transform"
-            />
+            <Plus size={15} strokeWidth={1.8} />
             New Session
           </button>
         </div>
 
-        {/* Search */}
-        <div className="px-3 pt-2">
+        <div className="sidebar-search px-5 pt-3">
           <div className="relative">
             <Search
               size={13}
@@ -229,20 +207,20 @@ export function Sidebar({
               ref={searchRef}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search conversations..."
-              className="w-full bg-[var(--bg-input)] border border-[var(--border-color)] rounded-lg pl-8 pr-3 py-2 text-xs text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-[var(--accent)] transition-colors"
+              placeholder="Search conversations"
+              aria-label="Search conversations"
+              className="w-full bg-[var(--bg-input)] border border-[var(--border-color)] rounded-lg pl-8 pr-10 py-2.5 text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-[var(--accent)] transition-colors"
             />
-            <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[9px] text-[var(--text-muted)] hidden md:block">
+            <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-[var(--text-muted)] hidden md:block">
               ⌘K
             </span>
           </div>
         </div>
 
-        {/* Sessions */}
-        <div className="flex-1 overflow-y-auto px-2 pt-3 pb-2">
+        <div className="session-list flex-1 overflow-y-auto px-3 pt-7 pb-3">
           {pinned.length > 0 && (
             <>
-              <div className="px-2 pb-1.5 text-[10px] font-semibold tracking-widest text-[var(--text-muted)] uppercase flex items-center gap-1.5">
+              <div className="px-2 pb-1.5 text-xs font-medium tracking-widest text-[var(--text-muted)] uppercase flex items-center gap-1.5">
                 <Pin size={9} /> Pinned
               </div>
               {pinned.map((s) => (
@@ -269,7 +247,7 @@ export function Sidebar({
             </>
           )}
 
-          <div className="px-2 pb-1.5 text-[10px] font-semibold tracking-widest text-[var(--text-muted)] uppercase">
+          <div className="px-2 pb-1.5 text-xs font-medium tracking-widest text-[var(--text-muted)] uppercase">
             Sessions
           </div>
 
@@ -305,15 +283,14 @@ export function Sidebar({
           ))}
         </div>
 
-        {/* Bottom Nav */}
-        <div className="border-t border-[var(--border-color)] px-2 py-2 flex flex-col gap-0.5">
+        <div className="sidebar-footer flex flex-col gap-1">
           {navItems.map((n) => (
             <button
               key={n.path}
               onClick={() => navigate(n.path)}
               className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm transition-colors ${
                 location.pathname === n.path
-                  ? "bg-white/5 text-[var(--text-primary)]"
+                  ? "bg-[var(--bg-selected)] text-[var(--text-primary)]"
                   : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-white/5"
               }`}
             >
@@ -321,10 +298,16 @@ export function Sidebar({
               {n.label}
             </button>
           ))}
+          <div className="sidebar-privacy">
+            <ShieldCheck size={16} />
+            <div>
+              <strong>Private by design</strong>
+              <span>All data stays on-premise</span>
+            </div>
+          </div>
         </div>
       </aside>
 
-      {/* New Session Modal */}
       <Modal
         open={newSessionModal}
         onClose={() => setNewSessionModal(false)}
@@ -364,7 +347,6 @@ export function Sidebar({
         </div>
       </Modal>
 
-      {/* Rename Modal */}
       <Modal
         open={!!renameModal}
         onClose={() => setRenameModal(null)}
@@ -401,7 +383,6 @@ export function Sidebar({
         </div>
       </Modal>
 
-      {/* Delete Modal */}
       <Modal
         open={!!deleteModal}
         onClose={() => setDeleteModal(null)}
@@ -455,14 +436,26 @@ function SessionItem({
   return (
     <div
       onClick={onSelect}
-      className={`relative group flex items-center px-2 py-2 rounded-lg cursor-pointer transition-all mb-0.5 ${
-        active ? "bg-white/8" : "hover:bg-white/4"
+      className={`session-item relative group flex items-center cursor-pointer transition-all ${
+        active ? "session-active" : ""
       }`}
-      style={active ? { background: "rgba(124,92,255,0.1)" } : undefined}
+      role="button"
+      tabIndex={0}
+      aria-current={active ? "true" : undefined}
+      onKeyDown={(e) => {
+        if (
+          e.target === e.currentTarget &&
+          (e.key === "Enter" || e.key === " ")
+        ) {
+          e.preventDefault()
+          onSelect()
+        }
+      }}
     >
+      <MessageSquare size={16} className="session-icon" />
       <div className="flex-1 min-w-0">
         <div
-          className={`text-xs font-medium truncate ${
+          className={`text-sm font-medium truncate ${
             active
               ? "text-[var(--text-primary)]"
               : "text-[var(--text-secondary)] group-hover:text-[var(--text-primary)]"
@@ -470,7 +463,7 @@ function SessionItem({
         >
           {session.title}
         </div>
-        <div className="text-[11px] text-[var(--text-muted)] truncate mt-0.5 flex items-center gap-1">
+        <div className="text-xs text-[var(--text-muted)] truncate mt-0.5 flex items-center gap-1">
           {session.pinned && <Pin size={8} />}
           {session.subtitle} · {formatTime(session.updatedAt)}
         </div>
@@ -479,7 +472,9 @@ function SessionItem({
         <button
           onClick={onMenuToggle}
           className={`p-1 rounded transition-opacity ${
-            menuOpen ? "opacity-100" : "opacity-0 group-hover:opacity-100"
+            menuOpen
+              ? "opacity-100"
+              : "opacity-0 group-hover:opacity-100 group-focus-within:opacity-100"
           } hover:bg-white/10 text-[var(--text-muted)] hover:text-[var(--text-primary)]`}
           aria-label="Session options"
         >

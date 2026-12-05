@@ -23,8 +23,6 @@ interface AgentActivityProps {
   streaming?: boolean
 }
 
-// ── Tool icon map ───────────────────────────────────────────────────────────
-
 const TOOL_ICONS: Record<string, ElementType> = {
   "sandbox.execute": Terminal,
   "rag.search": Search,
@@ -63,12 +61,16 @@ function toolShortName(tool: string): string {
   return TOOL_LABELS[tool] ?? tool.split(".").pop() ?? tool
 }
 
-function ToolIcon({ tool, size = 11 }: { tool?: string; size?: number }) {
+function ToolIcon({
+  tool,
+  size = 11,
+}: {
+  tool?: string
+  size?: number
+}) {
   const Icon = tool ? (TOOL_ICONS[tool] ?? Zap) : Cpu
   return <Icon size={size} />
 }
-
-// ── Helpers ──────────────────────────────────────────────────────────────────
 
 function stepTotalDuration(steps: AgentStep[]): string {
   let total = 0
@@ -80,8 +82,6 @@ function stepTotalDuration(steps: AgentStep[]): string {
   }
   return total > 0 ? `${total.toFixed(1)}s` : ""
 }
-
-// ── Elapsed timer ──────────────────────────────────────────────────────────
 
 function useElapsed(startedAt?: number, active?: boolean): string {
   const [elapsed, setElapsed] = useState("")
@@ -105,8 +105,6 @@ function useElapsed(startedAt?: number, active?: boolean): string {
 
   return elapsed
 }
-
-// ── Step row ───────────────────────────────────────────────────────────────
 
 function StepRow({ step }: { step: AgentStep }) {
   const [logsOpen, setLogsOpen] = useState(false)
@@ -132,23 +130,21 @@ function StepRow({ step }: { step: AgentStep }) {
           step.status === "active" ? "bg-[var(--accent)]/6" : ""
         }`}
       >
-        {/* Status icon */}
         <div className="flex-shrink-0 mt-0.5">
           {step.status === "done" ? (
             <CheckCircle size={11} className="text-[var(--success)]" />
           ) : step.status === "active" ? (
-            <Loader size={11} className="animate-spin text-[var(--accent)]" />
+            <Loader size={11} className="animate-spin text-[var(--brand)]" />
           ) : (
             <Clock size={11} className="text-[var(--text-muted)] opacity-40" />
           )}
         </div>
 
-        {/* Tool icon badge */}
         {step.tool && (
           <span
             className={`flex-shrink-0 mt-0.5 ${
               step.status === "active"
-                ? "text-[var(--accent)]"
+                ? "text-[var(--brand)]"
                 : step.status === "done"
                   ? "text-[var(--text-secondary)]"
                   : "text-[var(--text-muted)]"
@@ -158,7 +154,6 @@ function StepRow({ step }: { step: AgentStep }) {
           </span>
         )}
 
-        {/* Label */}
         <span
           className={`flex-1 leading-relaxed ${
             step.status === "done"
@@ -171,19 +166,16 @@ function StepRow({ step }: { step: AgentStep }) {
           {step.label}
         </span>
 
-        {/* Tool name pill — only when active or done */}
         {step.tool && step.status !== "pending" && (
           <span className="flex-shrink-0 px-1.5 py-0.5 rounded text-[9px] font-mono bg-[var(--bg-input)] text-[var(--text-muted)] border border-[var(--border-color)]">
             {toolShortName(step.tool)}
           </span>
         )}
 
-        {/* Duration / elapsed */}
         <span className="flex-shrink-0 text-[10px] text-[var(--text-muted)] ml-auto min-w-[32px] text-right tabular-nums">
           {displayDuration}
         </span>
 
-        {/* Log toggle */}
         {haslogs && (
           <button
             onClick={() => setLogsOpen((v) => !v)}
@@ -195,10 +187,9 @@ function StepRow({ step }: { step: AgentStep }) {
         )}
       </div>
 
-      {/* Log terminal panel */}
       {logsOpen && haslogs && (
-        <div className="ml-5 mt-1 mb-1 rounded-lg overflow-hidden border border-[var(--border-color)] bg-[#0d0d0f]">
-          <div className="flex items-center gap-1.5 px-2.5 py-1.5 border-b border-[var(--border-color)] bg-[#111113]">
+        <div className="ml-5 mt-1 mb-1 rounded-lg overflow-hidden border border-[var(--border-color)] bg-[var(--bg-sidebar)]">
+          <div className="flex items-center gap-1.5 px-2.5 py-1.5 border-b border-[var(--border-color)] bg-[var(--bg-card)]">
             <div className="w-2 h-2 rounded-full bg-[#ff5f57]" />
             <div className="w-2 h-2 rounded-full bg-[#febc2e]" />
             <div className="w-2 h-2 rounded-full bg-[#28c840]" />
@@ -213,7 +204,7 @@ function StepRow({ step }: { step: AgentStep }) {
                 className={`whitespace-pre-wrap break-all ${
                   line.startsWith("[stderr]")
                     ? "text-[var(--danger)]/80"
-                    : "text-emerald-400/80"
+                    : "text-[var(--success)]"
                 }`}
               >
                 {line}
@@ -227,10 +218,7 @@ function StepRow({ step }: { step: AgentStep }) {
   )
 }
 
-// ── Main component ─────────────────────────────────────────────────────────────
-
 export function AgentActivity({ steps, streaming }: AgentActivityProps) {
-  // Auto-expand during streaming; auto-collapse to discreet pill on completion
   const [expanded, setExpanded] = useState(!!streaming)
   const prevStreaming = useRef(streaming)
 
@@ -239,7 +227,6 @@ export function AgentActivity({ steps, streaming }: AgentActivityProps) {
     streaming,
   )
 
-  // Capture the last elapsed value right before streaming stops (for the pill label)
   const finalElapsed = useRef("")
   if (streaming) finalElapsed.current = elapsed
 
@@ -247,10 +234,9 @@ export function AgentActivity({ steps, streaming }: AgentActivityProps) {
   const activeStep = steps.find((s) => s.status === "active")
   const toolCount = steps.filter((s) => s.tool).length
 
-  // When streaming ends → collapse. When new stream starts → expand.
   useEffect(() => {
     if (prevStreaming.current && !streaming) {
-      setExpanded(false) // auto-collapse to pill so result is prominent
+      setExpanded(false)
     }
     if (!prevStreaming.current && streaming) {
       setExpanded(true)
@@ -260,7 +246,6 @@ export function AgentActivity({ steps, streaming }: AgentActivityProps) {
 
   if (steps.length === 0) return null
 
-  // ── Collapsed pill — shown when done and user hasn't re-expanded ────────────
   if (!streaming && !expanded) {
     const elapsedLabel = finalElapsed.current || stepTotalDuration(steps)
     return (
@@ -287,7 +272,6 @@ export function AgentActivity({ steps, streaming }: AgentActivityProps) {
     )
   }
 
-  // ── Active streaming panel OR manually re-expanded ─────────────────────────
   return (
     <div
       className={`rounded-xl border mt-2 transition-all duration-300 ${
@@ -296,17 +280,15 @@ export function AgentActivity({ steps, streaming }: AgentActivityProps) {
           : "border-[var(--border-color)] bg-[var(--bg-input)]"
       }`}
     >
-      {/* Header */}
       <button
         onClick={() => setExpanded((v) => !v)}
         className="w-full flex items-center gap-2 px-3 py-2.5 text-left hover:bg-white/3 transition-colors rounded-xl"
       >
-        {/* Left: icon + label */}
         <div className="flex items-center gap-1.5 flex-1 min-w-0">
           {streaming ? (
             <Sparkles
               size={11}
-              className="text-[var(--accent)] animate-pulse flex-shrink-0"
+              className="text-[var(--brand)] animate-pulse flex-shrink-0"
             />
           ) : (
             <CheckCircle
@@ -319,7 +301,7 @@ export function AgentActivity({ steps, streaming }: AgentActivityProps) {
             {streaming && activeStep ? (
               <span className="flex items-center gap-1">
                 {activeStep.tool && (
-                  <span className="text-[var(--accent)] flex-shrink-0">
+                  <span className="text-[var(--brand)] flex-shrink-0">
                     <ToolIcon tool={activeStep.tool} size={10} />
                   </span>
                 )}
@@ -341,7 +323,6 @@ export function AgentActivity({ steps, streaming }: AgentActivityProps) {
           </span>
         </div>
 
-        {/* Right: counters + elapsed + chevron */}
         <div className="flex items-center gap-2 flex-shrink-0">
           {toolCount > 0 && (
             <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-[var(--bg-card)] border border-[var(--border-color)] text-[var(--text-muted)]">
@@ -349,7 +330,7 @@ export function AgentActivity({ steps, streaming }: AgentActivityProps) {
             </span>
           )}
           {streaming && elapsed && (
-            <span className="text-[10px] text-[var(--accent)] font-mono tabular-nums">
+            <span className="text-[10px] text-[var(--brand)] font-mono tabular-nums">
               {elapsed}
             </span>
           )}
@@ -366,7 +347,6 @@ export function AgentActivity({ steps, streaming }: AgentActivityProps) {
         </div>
       </button>
 
-      {/* Step list */}
       {expanded && (
         <div className="px-3 pb-3 flex flex-col gap-0.5 border-t border-[var(--border-color)]/50 pt-2">
           {steps.map((step) => (

@@ -1,7 +1,5 @@
 import { FormEvent, useEffect, useState } from "react"
 import {
-  ArrowRight,
-  BarChart3,
   Eye,
   EyeOff,
   Infinity,
@@ -9,50 +7,17 @@ import {
   Mail,
   Moon,
   Orbit,
-  Settings2,
   ShieldCheck,
   Sun,
   UsersRound,
 } from "lucide-react"
+import { NimbusMark } from "../components/ui/NimbusMark"
 import { useNavigate } from "react-router-dom"
 import { useToast } from "../components/ui/Toast"
 import { authService } from "../services/authService"
 
 type LoginProps = {
   onLogin: (email: string, name?: string, organization?: string) => void
-}
-
-function NimbusMark({ size = 48 }: { size?: number }) {
-  return (
-    <div
-      className="sovereign-mark"
-      style={{ width: size, height: size }}
-      aria-hidden="true"
-    >
-      <svg
-        viewBox="0 0 48 48"
-        width={size * 0.72}
-        height={size * 0.72}
-        fill="none"
-      >
-        <path
-          d="M24 4 39 12.5v17L24 38l-15-8.5v-17L24 4Z"
-          stroke="currentColor"
-          strokeWidth="3"
-        />
-        <path
-          d="m24 11 9 5v10l-9 5-9-5V16l9-5Z"
-          stroke="currentColor"
-          strokeWidth="3"
-        />
-        <path
-          d="m19 19 5-3 5 3-5 3-5-3Zm0 7 5-3 5 3-5 3-5-3Z"
-          stroke="currentColor"
-          strokeWidth="2.4"
-        />
-      </svg>
-    </div>
-  )
 }
 
 export function Login({ onLogin }: LoginProps) {
@@ -68,7 +33,7 @@ export function Login({ onLogin }: LoginProps) {
   const [error, setError] = useState("")
   const [sent, setSent] = useState(false)
   const [light, setLight] = useState(
-    () => localStorage.getItem("sovereign-login-theme") === "light",
+    () => localStorage.getItem("sovereign-login-theme") !== "dark",
   )
 
   useEffect(() => {
@@ -198,9 +163,10 @@ export function Login({ onLogin }: LoginProps) {
   }
 
   return (
-    <main className="sovereign-login-page">
-      <div className="sovereign-noise" aria-hidden="true" />
-
+    <main
+      className="sovereign-login-page"
+      data-theme={light ? "light" : "dark"}
+    >
       <header className="sovereign-login-header">
         <button
           className="sovereign-brand"
@@ -231,17 +197,16 @@ export function Login({ onLogin }: LoginProps) {
 
       <div className="sovereign-login-content">
         <section className="sovereign-hero">
-          <div className="sovereign-kicker">YOUR PRIVATE AI WORKBENCH</div>
+          <div className="sovereign-kicker">INTELLIGENCE. KEPT CLOSE.</div>
           <h1>
-            AI for a<br />
-            <span>Nimbus Zero Tomorrow</span>
+            Powerful AI.
+            <br />
+            <span>Entirely yours.</span>
           </h1>
           <p className="sovereign-hero-copy">
-            Secure. Local. Intelligent.
-            <br />
-            Built for organizations that demand control,
-            <br />
-            privacy and real impact.
+            A quieter space for your most important work. Built for
+            organizations that value clarity, control, and keeping their data
+            close.
           </p>
 
           <div className="sovereign-feature-list">
@@ -288,29 +253,6 @@ export function Login({ onLogin }: LoginProps) {
             <br />
             that works for you, on your terms.”
             <span />
-          </div>
-
-          <div className="sovereign-orbit-visual" aria-hidden="true">
-            <div className="orbit-ring orbit-ring-one" />
-            <div className="orbit-ring orbit-ring-two" />
-            <div className="orbit-ring orbit-ring-three" />
-            <div className="sovereign-orb">
-              <div />
-              <div />
-              <div />
-            </div>
-            <div className="orbit-pill orbit-pill-analyze">
-              <BarChart3 size={18} /> Analyze
-            </div>
-            <div className="orbit-pill orbit-pill-automate">
-              <Settings2 size={18} /> Automate
-            </div>
-            <div className="orbit-pill orbit-pill-accelerate">
-              <ArrowRight size={18} /> Accelerate
-            </div>
-            <span className="orbit-dot dot-one" />
-            <span className="orbit-dot dot-two" />
-            <span className="orbit-dot dot-three" />
           </div>
         </section>
 
@@ -373,6 +315,9 @@ export function Login({ onLogin }: LoginProps) {
                     <button
                       type="button"
                       onClick={() => setShowPassword((v) => !v)}
+                      aria-label={
+                        showPassword ? "Hide password" : "Show password"
+                      }
                     >
                       {showPassword ? <EyeOff /> : <Eye />}
                     </button>
@@ -400,9 +345,7 @@ export function Login({ onLogin }: LoginProps) {
                   {loading ? (
                     <span className="sovereign-spinner" />
                   ) : (
-                    <>
-                      Sign In <ArrowRight size={18} />
-                    </>
+                    <>Sign In</>
                   )}
                 </button>
                 <div className="sovereign-or">
@@ -459,6 +402,9 @@ export function Login({ onLogin }: LoginProps) {
                     <button
                       type="button"
                       onClick={() => setShowPassword((v) => !v)}
+                      aria-label={
+                        showPassword ? "Hide password" : "Show password"
+                      }
                     >
                       {showPassword ? <EyeOff /> : <Eye />}
                     </button>
@@ -477,9 +423,7 @@ export function Login({ onLogin }: LoginProps) {
                   {loading ? (
                     <span className="sovereign-spinner" />
                   ) : (
-                    <>
-                      Authenticate <ArrowRight size={18} />
-                    </>
+                    <>Authenticate</>
                   )}
                 </button>
                 <button
@@ -490,7 +434,7 @@ export function Login({ onLogin }: LoginProps) {
                     resetMode("login")
                   }}
                 >
-                  ← Back to Sign In
+                  Back to Sign In
                 </button>
               </form>
             )}
@@ -558,9 +502,7 @@ export function Login({ onLogin }: LoginProps) {
                   {loading ? (
                     <span className="sovereign-spinner" />
                   ) : (
-                    <>
-                      Create Account <ArrowRight size={18} />
-                    </>
+                    <>Create Account</>
                   )}
                 </button>
                 <p className="sovereign-signup">
@@ -605,14 +547,14 @@ export function Login({ onLogin }: LoginProps) {
                   </label>
                   {error && <div className="sovereign-error">{error}</div>}
                   <button className="sovereign-primary-button">
-                    Send Reset Link <ArrowRight size={18} />
+                    Send Reset Link
                   </button>
                   <button
                     type="button"
                     className="sovereign-back-button"
                     onClick={() => resetMode("login")}
                   >
-                    ← Back to Sign In
+                    Back to Sign In
                   </button>
                 </form>
               ))}
@@ -665,14 +607,14 @@ export function Login({ onLogin }: LoginProps) {
                   </label>
                   {error && <div className="sovereign-error">{error}</div>}
                   <button className="sovereign-primary-button">
-                    Submit Request <ArrowRight size={18} />
+                    Submit Request
                   </button>
                   <button
                     type="button"
                     className="sovereign-back-button"
                     onClick={() => resetMode("login")}
                   >
-                    ← Back to Sign In
+                    Back to Sign In
                   </button>
                 </form>
               ))}

@@ -30,9 +30,7 @@ function FileIcon({ type }: { type: Attachment["type"] }) {
     case "pdf":
     case "docx":
     case "txt":
-      return (
-        <FileText size={16} className={`${classes} text-[var(--accent)]`} />
-      )
+      return <FileText size={16} className={`${classes} text-[var(--brand)]`} />
     case "image":
       return (
         <ImageIcon size={16} className={`${classes} text-[var(--warning)]`} />
@@ -52,7 +50,8 @@ export function AttachmentChip({
   onRemove?: () => void
 }) {
   const [showPreview, setShowPreview] = useState(false)
-  const isImage = attachment.type === "image" && (attachment.dataUrl || attachment.url)
+  const isImage =
+    attachment.type === "image" && (attachment.dataUrl || attachment.url)
 
   return (
     <>
@@ -67,7 +66,7 @@ export function AttachmentChip({
             <img
               src={attachment.dataUrl || attachment.url}
               alt={attachment.name}
-              className="w-8 h-8 rounded object-cover flex-shrink-0 border border-white/10 group-hover:opacity-80 transition-opacity"
+              className="w-8 h-8 rounded object-cover flex-shrink-0 border border-[var(--border-color)] group-hover:opacity-80 transition-opacity"
             />
             <div className="absolute inset-0 bg-black/40 rounded flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
               <Eye size={12} className="text-white" />
@@ -77,7 +76,10 @@ export function AttachmentChip({
           <FileIcon type={attachment.type} />
         )}
         <div className="min-w-0 flex-1">
-          <div className="text-xs font-medium text-[var(--text-primary)] truncate" title={attachment.name}>
+          <div
+            className="text-xs font-medium text-[var(--text-primary)] truncate"
+            title={attachment.name}
+          >
             {attachment.name}
           </div>
           <div className="text-[10px] text-[var(--text-muted)] uppercase">
@@ -112,6 +114,7 @@ export function AttachmentChip({
               <button
                 type="button"
                 onClick={() => setShowPreview(false)}
+                aria-label="Close image preview"
                 className="p-1 rounded text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-white/10 transition-colors"
               >
                 <X size={16} />
@@ -137,7 +140,8 @@ export function MessageAttachment({
   onClick?: () => void
 }) {
   const [showPreview, setShowPreview] = useState(false)
-  const isImage = attachment.type === "image" && (attachment.dataUrl || attachment.url)
+  const isImage =
+    attachment.type === "image" && (attachment.dataUrl || attachment.url)
 
   const handleClick = () => {
     if (onClick) {
@@ -145,7 +149,6 @@ export function MessageAttachment({
     } else if (isImage) {
       setShowPreview(true)
     } else if (attachment.dataUrl || attachment.url) {
-      // Download non-image file
       const link = document.createElement("a")
       link.href = (attachment.dataUrl || attachment.url)!
       link.download = attachment.name
@@ -157,15 +160,17 @@ export function MessageAttachment({
     <>
       <div
         onClick={handleClick}
-        className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-black/20 border border-white/10 max-w-[240px] cursor-pointer hover:border-[var(--accent)]/40 hover:bg-black/30 transition-all group"
-        title={isImage ? "Click to view full image" : "Click to download attachment"}
+        className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-[var(--bg-card)] border border-[var(--border-color)] max-w-[240px] cursor-pointer hover:border-[var(--border-strong)] hover:bg-[var(--bg-hover)] transition-all group"
+        title={
+          isImage ? "Click to view full image" : "Click to download attachment"
+        }
       >
         {isImage ? (
           <div className="relative flex-shrink-0">
             <img
               src={attachment.dataUrl || attachment.url}
               alt={attachment.name}
-              className="w-10 h-10 rounded object-cover flex-shrink-0 border border-white/10"
+              className="w-10 h-10 rounded object-cover flex-shrink-0 border border-[var(--border-color)]"
             />
             <div className="absolute inset-0 bg-black/40 rounded flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
               <Eye size={14} className="text-white" />
@@ -175,12 +180,19 @@ export function MessageAttachment({
           <FileIcon type={attachment.type} />
         )}
         <div className="min-w-0 flex-1">
-          <div className="text-[11px] font-medium text-white/90 truncate group-hover:text-white">
+          <div className="text-sm font-medium text-[var(--text-primary)] truncate">
             {attachment.name}
           </div>
-          <div className="text-[10px] text-white/50 uppercase flex items-center gap-1">
-            <span>{attachment.type} · {formatSize(attachment.size)}</span>
-            {!isImage && <Download size={10} className="opacity-0 group-hover:opacity-100 transition-opacity ml-auto" />}
+          <div className="text-xs text-[var(--text-muted)] uppercase flex items-center gap-1">
+            <span>
+              {attachment.type} · {formatSize(attachment.size)}
+            </span>
+            {!isImage && (
+              <Download
+                size={10}
+                className="opacity-0 group-hover:opacity-100 transition-opacity ml-auto"
+              />
+            )}
           </div>
         </div>
       </div>
@@ -201,6 +213,7 @@ export function MessageAttachment({
               <button
                 type="button"
                 onClick={() => setShowPreview(false)}
+                aria-label="Close image preview"
                 className="p-1 rounded text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-white/10 transition-colors"
               >
                 <X size={16} />

@@ -20,14 +20,14 @@ import type { WorkflowNode } from "../types"
 import { DEFAULT_WORKFLOW_NODES } from "../services/mockData"
 
 const NODE_TYPES = [
-  { type: "input", label: "Document Upload", icon: Upload, color: "#7C5CFF" },
+  { type: "input", label: "Document Upload", icon: Upload, color: "#AF552D" },
   {
     type: "process",
     label: "Document Extraction",
     icon: FileText,
     color: "#20C997",
   },
-  { type: "ai", label: "AI Analysis", icon: Brain, color: "#9B87FF" },
+  { type: "ai", label: "AI Analysis", icon: Brain, color: "#698078" },
   {
     type: "search",
     label: "Knowledge Retrieval",
@@ -50,7 +50,7 @@ const NODE_TYPES = [
     type: "output",
     label: "Report Generation",
     icon: FileText,
-    color: "#7C5CFF",
+    color: "#AF552D",
   },
   {
     type: "approval",
@@ -163,7 +163,6 @@ export function Workflows() {
       </div>
 
       <div className="flex-1 flex overflow-hidden">
-        {/* Canvas */}
         <div
           ref={canvasRef}
           className="flex-1 relative overflow-auto select-none"
@@ -178,7 +177,6 @@ export function Workflows() {
           onMouseUp={() => setDragging(null)}
           onMouseLeave={() => setDragging(null)}
         >
-          {/* Draw edges */}
           <svg
             className="absolute inset-0 w-full h-full pointer-events-none"
             style={{ minHeight: 700 }}
@@ -204,7 +202,6 @@ export function Workflows() {
             })}
           </svg>
 
-          {/* Nodes */}
           {nodes.map((node) => {
             const cfg = getNodeConfig(node.type)
             const Icon = cfg.icon
@@ -269,7 +266,6 @@ export function Workflows() {
           })}
         </div>
 
-        {/* Sidebar */}
         <div className="w-48 border-l border-[var(--border-color)] bg-[var(--bg-sidebar)] p-3 flex-shrink-0 overflow-y-auto hidden md:block">
           <div className="text-[10px] font-semibold tracking-widest text-[var(--text-muted)] uppercase mb-2">
             Node Types
@@ -290,7 +286,6 @@ export function Workflows() {
         </div>
       </div>
 
-      {/* Add Node Modal (mobile) */}
       <Modal
         open={addModal}
         onClose={() => setAddModal(false)}
@@ -315,7 +310,6 @@ export function Workflows() {
         </div>
       </Modal>
 
-      {/* Edit Node Modal */}
       <Modal
         open={!!editNode}
         onClose={() => setEditNode(null)}
@@ -347,7 +341,6 @@ export function Workflows() {
         </div>
       </Modal>
 
-      {/* Delete Modal */}
       <Modal
         open={!!deleteNodeId}
         onClose={() => setDeleteNodeId(null)}

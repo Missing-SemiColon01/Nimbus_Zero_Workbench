@@ -1,7 +1,8 @@
 import { useState } from "react"
 import { useNavigate } from "react-router-dom"
 import {
-  Menu,
+  PanelLeft,
+  LockKeyhole,
   Sun,
   Moon,
   Shield,
@@ -45,39 +46,35 @@ export function Header({
   const navigate = useNavigate()
 
   return (
-    <header className="flex items-center h-16 px-4 border-b border-[var(--border-color)] bg-[var(--bg-base)] flex-shrink-0 gap-3">
+    <header className="workspace-header flex items-center flex-shrink-0 gap-3">
       <Tooltip content="Toggle sidebar">
         <button
           onClick={onToggleSidebar}
           className="p-2 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-white/5 transition-colors"
           aria-label="Toggle sidebar"
         >
-          <Menu size={18} />
+          <PanelLeft size={18} />
         </button>
       </Tooltip>
 
       <div className="flex-1 min-w-0">
-        <div className="text-sm font-semibold text-[var(--text-primary)] truncate">
-          {sessionTitle}
-        </div>
-        <div className="flex items-center gap-1.5 text-[11px] text-[var(--text-muted)]">
-          <span className="inline-block w-1.5 h-1.5 rounded-full bg-[var(--success)]" />
+        <div className="workspace-title truncate">{sessionTitle}</div>
+        <div className="workspace-subtitle flex items-center gap-1.5">
+          <LockKeyhole size={11} />
           SIH26117 ·{" "}
-          <span className="text-[var(--warning)] font-medium">
-            Confidential
-          </span>
+          <span className="text-[var(--text-secondary)]">Confidential</span>
         </div>
       </div>
 
       <div className="flex items-center gap-1.5">
-        {/* ON-PREMISE Badge */}
         <div className="relative">
           <button
             onClick={() => setSecurityPopover(!securityPopover)}
-            className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[var(--bg-card)] border border-[var(--border-color)] text-[10px] font-semibold tracking-wider text-[var(--success)] hover:border-[var(--success)]/50 transition-colors"
+            className="premise-button hidden sm:flex items-center gap-2"
+            aria-expanded={securityPopover}
           >
-            <span className="w-1.5 h-1.5 rounded-full bg-[var(--success)] pulse-dot" />
-            ON-PREMISE
+            <span className="w-1.5 h-1.5 rounded-full bg-[var(--success)]" />
+            On-premise
           </button>
           {securityPopover && (
             <div className="absolute right-0 top-full mt-2 z-50 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl shadow-xl p-4 min-w-[240px] animate-fade-in">
@@ -102,19 +99,18 @@ export function Header({
           )}
         </div>
 
-        {/* Theme toggle */}
         <Tooltip
           content={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
         >
           <button
             onClick={onToggleTheme}
+            aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
             className="p-2 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-white/5 transition-colors"
           >
             {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
           </button>
         </Tooltip>
 
-        {/* Context panel toggle on tablet */}
         {onToggleContext && isMobile && (
           <button
             onClick={onToggleContext}
@@ -124,11 +120,11 @@ export function Header({
           </button>
         )}
 
-        {/* Avatar + Profile dropdown */}
         <div className="relative">
           <button
             onClick={() => setProfileOpen(!profileOpen)}
-            className="w-8 h-8 rounded-full bg-[var(--accent)] flex items-center justify-center text-white text-xs font-semibold hover:opacity-90 transition-opacity"
+            className="profile-avatar"
+            aria-expanded={profileOpen}
             aria-label="Profile menu"
           >
             {userName
