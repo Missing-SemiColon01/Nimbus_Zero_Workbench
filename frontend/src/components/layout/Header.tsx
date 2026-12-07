@@ -50,7 +50,7 @@ export function Header({
       <Tooltip content="Toggle sidebar">
         <button
           onClick={onToggleSidebar}
-          className="p-2 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-white/5 transition-colors"
+          className="header-icon-button"
           aria-label="Toggle sidebar"
         >
           <PanelLeft size={18} />
@@ -105,7 +105,7 @@ export function Header({
           <button
             onClick={onToggleTheme}
             aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
-            className="p-2 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-white/5 transition-colors"
+            className="header-icon-button"
           >
             {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
           </button>
@@ -114,7 +114,7 @@ export function Header({
         {onToggleContext && isMobile && (
           <button
             onClick={onToggleContext}
-            className="p-2 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-white/5 transition-colors"
+            className="header-icon-button"
           >
             <ChevronDown size={16} />
           </button>
@@ -134,13 +134,14 @@ export function Header({
                 : "U"}
           </button>
           {profileOpen && (
-            <div className="absolute right-0 top-full mt-2 z-50 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl shadow-xl py-1 min-w-[180px] animate-fade-in">
-              <div className="px-3 py-2 border-b border-[var(--border-color)] mb-1">
+            <div className="profile-menu absolute right-0 top-full z-50 animate-fade-in">
+              <div className="profile-menu-identity">
                 <div className="text-xs font-medium text-[var(--text-primary)]">
                   {userName || userEmail || "Demo Operator"}
                 </div>
                 <div className="text-[11px] text-[var(--text-muted)]">
-                  {userOrg || "Operations"} · {userEmail}
+                  <span>{userOrg || "Operations"}</span>
+                  <span>{userEmail}</span>
                 </div>
               </div>
               <button
