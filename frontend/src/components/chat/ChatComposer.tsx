@@ -5,7 +5,14 @@ import {
   type DragEvent,
   type ClipboardEvent,
 } from "react"
-import { Send, Square, Paperclip, Image as ImageIcon, UploadCloud } from "lucide-react"
+import {
+  Send,
+  Square,
+  Paperclip,
+  Image as ImageIcon,
+  UploadCloud,
+  LockKeyhole,
+} from "lucide-react"
 import { AttachmentChip } from "./FileAttachment"
 import { Tooltip } from "../ui/Tooltip"
 import { useToast } from "../ui/Toast"
@@ -14,7 +21,7 @@ import type { Attachment } from "../../types"
 const ALL_ACCEPTED_TYPES =
   ".pdf,.docx,.doc,.txt,.md,.json,.csv,.xlsx,.xls,.pptx,.ppt,.png,.jpg,.jpeg,.webp,.gif,.svg,.bmp"
 const IMAGE_ACCEPTED_TYPES = ".png,.jpg,.jpeg,.webp,.gif,.svg,.bmp"
-const MAX_SIZE = 50 * 1024 * 1024 // 50MB
+const MAX_SIZE = 50 * 1024 * 1024
 
 interface ChatComposerProps {
   onSend: (content: string, attachments: Attachment[]) => void
@@ -60,9 +67,13 @@ export function ChatComposer({
       const imgCount = attachments.filter((a) => a.type === "image").length
       const docCount = attachments.length - imgCount
       if (imgCount > 0 && docCount === 0) {
-        contentToSend = `Please analyze the attached image${imgCount > 1 ? "s" : ""}: ${attachments.map((a) => a.name).join(", ")}`
+        contentToSend = `Please analyze the attached image${
+          imgCount > 1 ? "s" : ""
+        }: ${attachments.map((a) => a.name).join(", ")}`
       } else if (docCount > 0 && imgCount === 0) {
-        contentToSend = `Please inspect and summarize the attached document${docCount > 1 ? "s" : ""}: ${attachments.map((a) => a.name).join(", ")}`
+        contentToSend = `Please inspect and summarize the attached document${
+          docCount > 1 ? "s" : ""
+        }: ${attachments.map((a) => a.name).join(", ")}`
       } else {
         contentToSend = `Please review and analyze the attached files: ${attachments.map((a) => a.name).join(", ")}`
       }
@@ -116,7 +127,9 @@ export function ChatComposer({
 
     const att: Attachment = {
       id: `att-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-      name: file.name || (type === "image" ? `pasted_image_${Date.now()}.png` : "attached_file"),
+      name:
+        file.name ||
+        (type === "image" ? `pasted_image_${Date.now()}.png` : "attached_file"),
       type,
       size: file.size,
     }
@@ -198,12 +211,10 @@ export function ChatComposer({
     !disabled
 
   return (
-    <div className="px-4 pb-4 pt-2 flex-shrink-0">
+    <div className="composer-dock flex-shrink-0">
       <div
-        className={`relative rounded-2xl border transition-all ${
-          dragOver
-            ? "border-[var(--accent)] shadow-[0_0_0_3px_rgba(124,92,255,0.2)]"
-            : "border-[var(--border-color)] hover:border-[var(--accent)]/40"
+        className={`composer-surface relative border transition-all ${
+          dragOver ? "composer-dragging" : "border-[var(--border-color)]"
         }`}
         style={{ background: "var(--bg-input)" }}
         onDragEnter={handleDragEnter}
@@ -211,7 +222,6 @@ export function ChatComposer({
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
       >
-        {/* Drop overlay indicator */}
         {dragOver && (
           <div className="absolute inset-0 z-20 rounded-2xl bg-[var(--bg-card)]/90 backdrop-blur-sm border-2 border-dashed border-[var(--accent)] flex items-center justify-center gap-2 pointer-events-none text-[var(--accent-light)] font-medium text-xs">
             <UploadCloud size={20} className="animate-bounce" />
@@ -219,7 +229,6 @@ export function ChatComposer({
           </div>
         )}
 
-        {/* Attachments preview */}
         {attachments.length > 0 && (
           <div className="px-4 pt-3 flex flex-wrap gap-2">
             {attachments.map((att) => (
@@ -235,7 +244,6 @@ export function ChatComposer({
           </div>
         )}
 
-        {/* Textarea */}
         <textarea
           ref={textareaRef}
           value={value}
@@ -248,14 +256,12 @@ export function ChatComposer({
           placeholder="Ask anything, paste screenshots, or attach files..."
           rows={1}
           disabled={disabled}
-          className="w-full bg-transparent px-4 pt-4 pb-2 text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] resize-none focus:outline-none leading-relaxed"
+          className="composer-textarea w-full bg-transparent resize-none focus:outline-none"
           style={{ minHeight: "52px", maxHeight: "200px" }}
           aria-label="Chat input"
         />
 
-        {/* Bottom row */}
-        <div className="flex items-center gap-2 px-4 pb-3 pt-1">
-          {/* Document / general file input */}
+        <div className="composer-toolbar flex items-center gap-2">
           <input
             ref={fileInputRef}
             type="file"
@@ -267,7 +273,7 @@ export function ChatComposer({
               e.target.value = ""
             }}
           />
-          {/* Dedicated image input */}
+
           <input
             ref={imageInputRef}
             type="file"
@@ -284,10 +290,10 @@ export function ChatComposer({
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-white/5 transition-colors cursor-pointer"
+              className="attachment-button"
               aria-label="Attach files"
             >
-              <Paperclip size={14} /> Attach
+              <Paperclip size={16} /> Attach
             </button>
           </Tooltip>
 
@@ -295,14 +301,17 @@ export function ChatComposer({
             <button
               type="button"
               onClick={() => imageInputRef.current?.click()}
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-white/5 transition-colors cursor-pointer"
+              className="attachment-button"
               aria-label="Upload image"
             >
-              <ImageIcon size={14} /> Image
+              <ImageIcon size={16} /> Image
             </button>
           </Tooltip>
 
           <div className="flex-1" />
+          <span className="composer-hint hidden sm:block">
+            Shift + Enter for a new line
+          </span>
 
           {streaming ? (
             <Tooltip content="Stop generation">
@@ -321,21 +330,25 @@ export function ChatComposer({
                 type="button"
                 onClick={handleSend}
                 disabled={!canSend}
-                className={`flex items-center justify-center w-8 h-8 rounded-xl transition-all ${
+                className={`send-button flex items-center justify-center transition-all ${
                   canSend
-                    ? "bg-[var(--accent)] text-white hover:bg-[var(--accent-light)] shadow-lg cursor-pointer"
-                    : "bg-[var(--bg-card)] text-[var(--text-muted)] cursor-not-allowed"
+                    ? "bg-[var(--accent)] text-white hover:bg-[var(--accent-light)] cursor-pointer"
+                    : "bg-[var(--bg-selected)] text-[var(--text-muted)] cursor-not-allowed"
                 }`}
                 aria-label="Send message"
               >
-                <Send size={14} />
+                <Send size={17} />
               </button>
             </Tooltip>
           )}
         </div>
       </div>
-      <div className="text-center text-[10px] text-[var(--text-muted)] mt-2">
-        Nimbus Zero processes all data on-premise · No external transmission
+      <div className="composer-privacy">
+        <LockKeyhole size={11} />
+        <span>
+          All data stays on-premise <span className="privacy-divider">·</span>{" "}
+          No external transmission
+        </span>
       </div>
     </div>
   )

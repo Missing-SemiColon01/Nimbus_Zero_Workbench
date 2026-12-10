@@ -9,6 +9,7 @@ import {
   ExternalLink,
   FileText,
 } from "lucide-react"
+import { NimbusMark } from "../ui/NimbusMark"
 import { AgentActivity } from "./AgentActivity"
 import { MessageAttachment } from "./FileAttachment"
 import { useToast } from "../ui/Toast"
@@ -23,7 +24,7 @@ interface ChatMessageProps {
   onUpdateMessage?: (updates: Partial<Message>) => void
   streaming?: boolean
   streamContent?: string
-  /** Live steps from SSE while streaming (shown instead of message.agentSteps) */
+
   liveSteps?: AgentStep[]
 }
 
@@ -66,23 +67,15 @@ export function ChatMessage({
 
   if (message.role === "user") {
     return (
-      <div className="flex justify-end mb-6 animate-fade-in">
-        <div className="max-w-[75%] flex flex-col gap-2 items-end">
+      <div className="user-message flex justify-end animate-fade-in">
+        <div className="user-message-inner flex flex-col gap-2 items-end">
           {message.attachments?.map((att) => (
             <MessageAttachment key={att.id} attachment={att} />
           ))}
           {message.content && (
-            <div
-              className="px-4 py-3 rounded-2xl rounded-br-md text-sm text-[var(--text-primary)] leading-relaxed"
-              style={{
-                background: "rgba(124,92,255,0.18)",
-                border: "1px solid rgba(124,92,255,0.25)",
-              }}
-            >
-              {message.content}
-            </div>
+            <div className="user-bubble">{message.content}</div>
           )}
-          <div className="text-[10px] text-[var(--text-muted)]">
+          <div className="text-xs text-[var(--text-muted)]">
             {new Date(message.timestamp).toLocaleTimeString([], {
               hour: "2-digit",
               minute: "2-digit",
@@ -94,22 +87,16 @@ export function ChatMessage({
   }
 
   return (
-    <div className="flex gap-3 mb-6 animate-fade-in">
-      <div className="flex-shrink-0 w-7 h-7 rounded-lg bg-[var(--accent)] flex items-center justify-center mt-1">
-        <svg width="13" height="13" viewBox="0 0 14 14" fill="none">
-          <path
-            d="M7 1L9.5 5.5H12L8.5 8.5L9.5 13L7 10.5L4.5 13L5.5 8.5L2 5.5H4.5L7 1Z"
-            fill="white"
-            fillRule="evenodd"
-          />
-        </svg>
+    <div className="assistant-message flex gap-3 animate-fade-in">
+      <div className="assistant-avatar">
+        <NimbusMark size={25} />
       </div>
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2 mb-2">
-          <span className="text-xs font-semibold text-[var(--text-primary)]">
+          <span className="text-sm font-semibold text-[var(--text-primary)]">
             Nimbus Zero
           </span>
-          <span className="text-[10px] text-[var(--text-muted)]">
+          <span className="text-xs text-[var(--text-muted)]">
             {new Date(message.timestamp).toLocaleTimeString([], {
               hour: "2-digit",
               minute: "2-digit",
@@ -117,7 +104,6 @@ export function ChatMessage({
           </span>
         </div>
 
-        {/* Agent Activity — ABOVE the content, matching Claude/ChatGPT layout */}
         {(() => {
           const stepsToShow =
             streaming && liveSteps && liveSteps.length > 0
@@ -128,9 +114,8 @@ export function ChatMessage({
           ) : null
         })()}
 
-        {/* Response content — shown below the activity panel */}
         {(content || !streaming) && (
-          <div className="prose-ai text-sm text-[var(--text-secondary)] leading-relaxed mt-2">
+          <div className="prose-ai mt-3">
             <FormattedContent content={content} />
             {streaming && (
               <span className="inline-block w-0.5 h-4 bg-[var(--accent)] cursor-blink ml-0.5 align-middle" />
@@ -138,14 +123,12 @@ export function ChatMessage({
           </div>
         )}
 
-        {/* While streaming and no content yet: subtle "working" placeholder */}
         {streaming && !content && (
           <div className="mt-2 flex items-center gap-1.5 text-[11px] text-[var(--text-muted)]">
             <span className="inline-block w-0.5 h-4 bg-[var(--accent)]/60 animate-pulse" />
           </div>
         )}
 
-        {/* Generated Files */}
         {message.generatedFiles && message.generatedFiles.length > 0 && (
           <div className="mt-3 flex flex-col gap-2">
             {message.generatedFiles.map((f) => (
@@ -154,13 +137,13 @@ export function ChatMessage({
                 className="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-[var(--bg-card)] border border-[var(--accent)]/20 max-w-[360px] shadow-sm"
               >
                 <div className="flex-shrink-0 w-8 h-8 rounded-lg bg-[var(--accent)]/10 border border-[var(--accent)]/20 flex items-center justify-center">
-                  <FileText size={14} className="text-[var(--accent)]" />
+                  <FileText size={14} className="text-[var(--brand)]" />
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="text-xs font-medium text-[var(--text-primary)] truncate">
                     {f.name}
                   </div>
-                  <div className="text-[10px] text-[var(--text-muted)] uppercase tracking-wide">
+                  <div className="text-xs text-[var(--text-muted)] uppercase tracking-wide">
                     {f.type} · {f.size}
                   </div>
                 </div>
@@ -171,14 +154,14 @@ export function ChatMessage({
                       download={f.name}
                       target="_blank"
                       rel="noreferrer"
-                      className="px-2 py-1 text-[10px] rounded bg-[var(--accent)]/10 border border-[var(--accent)]/30 text-[var(--accent)] hover:bg-[var(--accent)]/20 transition-colors flex items-center gap-1"
+                      className="px-2 py-1 text-[10px] rounded bg-[var(--accent)]/10 border border-[var(--accent)]/30 text-[var(--brand)] hover:bg-[var(--accent)]/20 transition-colors flex items-center gap-1"
                     >
                       <Download size={9} /> Download
                     </a>
                   ) : (
                     <button
                       onClick={() => handleDownloadReport(f.name)}
-                      className="px-2 py-1 text-[10px] rounded bg-[var(--accent)]/10 border border-[var(--accent)]/30 text-[var(--accent)] hover:bg-[var(--accent)]/20 transition-colors flex items-center gap-1"
+                      className="px-2 py-1 text-[10px] rounded bg-[var(--accent)]/10 border border-[var(--accent)]/30 text-[var(--brand)] hover:bg-[var(--accent)]/20 transition-colors flex items-center gap-1"
                     >
                       <Download size={9} /> Download
                     </button>
@@ -189,9 +172,8 @@ export function ChatMessage({
           </div>
         )}
 
-        {/* Actions */}
         {!streaming && (
-          <div className="flex items-center gap-1 mt-3">
+          <div className="message-actions flex items-center gap-1 mt-3">
             <button
               onClick={handleCopy}
               className="flex items-center gap-1 px-2 py-1 rounded text-[11px] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-white/5 transition-colors"
@@ -211,6 +193,8 @@ export function ChatMessage({
             </button>
             <button
               onClick={onLike}
+              aria-label="Like response"
+              aria-pressed={!!message.liked}
               className={`flex items-center gap-1 px-2 py-1 rounded text-[11px] transition-colors ${
                 message.liked
                   ? "text-[var(--success)] bg-[var(--success)]/10"
@@ -221,6 +205,8 @@ export function ChatMessage({
             </button>
             <button
               onClick={onDislike}
+              aria-label="Dislike response"
+              aria-pressed={!!message.disliked}
               className={`flex items-center gap-1 px-2 py-1 rounded text-[11px] transition-colors ${
                 message.disliked
                   ? "text-[var(--danger)] bg-[var(--danger)]/10"
@@ -237,7 +223,6 @@ export function ChatMessage({
 }
 
 function FormattedContent({ content }: { content: string }) {
-  // Simple markdown-ish renderer
   const lines = content.split("\n")
   const elements: ReactNode[] = []
   let i = 0
@@ -270,7 +255,6 @@ function FormattedContent({ content }: { content: string }) {
       )
       continue
     } else if (line.trim() === "") {
-      // skip blank lines between paragraphs
     } else {
       elements.push(
         <p key={i} dangerouslySetInnerHTML={{ __html: formatInline(line) }} />,

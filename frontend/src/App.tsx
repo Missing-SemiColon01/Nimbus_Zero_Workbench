@@ -56,7 +56,6 @@ function AppInner() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false)
 
-  // Validate token on mount
   useEffect(() => {
     const token = authService.getToken()
     if (token && token !== "demo-sovereign-token") {
@@ -73,7 +72,6 @@ function AppInner() {
     }
   }, [])
 
-  // Mobile detection
   const [isMobile, setIsMobile] = useState(window.innerWidth < 768)
   const [isTablet, setIsTablet] = useState(
     window.innerWidth >= 768 && window.innerWidth < 1200,
@@ -157,10 +155,9 @@ function AppInner() {
 
   return (
     <div
-      className="flex h-screen w-screen overflow-hidden"
+      className={`app-shell flex w-full overflow-hidden ${theme}`}
       style={{ background: "var(--bg-base)", color: "var(--text-primary)" }}
     >
-      {/* Mobile sidebar overlay */}
       {isMobile && mobileSidebarOpen && (
         <>
           <div
@@ -186,7 +183,6 @@ function AppInner() {
         </>
       )}
 
-      {/* Desktop/Tablet sidebar */}
       {!isMobile && (
         <Sidebar
           sessions={sessions}
@@ -201,7 +197,6 @@ function AppInner() {
         />
       )}
 
-      {/* Main content */}
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
         <Header
           sessionTitle={sessionTitle}

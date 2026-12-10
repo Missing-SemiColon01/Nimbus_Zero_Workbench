@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react"
-import { Sun, Moon, Monitor } from "lucide-react"
+import { Sun, Moon } from "lucide-react"
 import { Modal } from "../components/ui/Modal"
 import { useToast } from "../components/ui/Toast"
 import type { Theme, AppSettings } from "../types"
@@ -13,24 +13,22 @@ interface SettingsProps {
 function Toggle({
   checked,
   onChange,
+  label,
 }: {
   checked: boolean
+  label: string
   onChange: (v: boolean) => void
 }) {
   return (
     <button
+      type="button"
       role="switch"
+      aria-label={label}
       aria-checked={checked}
       onClick={() => onChange(!checked)}
-      className={`relative w-9 h-5 rounded-full transition-colors flex-shrink-0 ${
-        checked ? "bg-[var(--accent)]" : "bg-[var(--border-color)]"
-      }`}
+      className="settings-switch"
     >
-      <span
-        className={`absolute top-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform ${
-          checked ? "translate-x-4" : "translate-x-0.5"
-        }`}
-      />
+      <span className="settings-switch-thumb" />
     </button>
   )
 }
@@ -140,6 +138,7 @@ export function Settings({ theme, onSetTheme, onClearHistory }: SettingsProps) {
           ].map((item) => (
             <SettingsRow key={item.key} label={item.label} desc={item.desc}>
               <Toggle
+                label={item.label}
                 checked={settings.notifications[item.key]}
                 onChange={(v) => updateNotif(item.key, v)}
               />
@@ -168,6 +167,7 @@ export function Settings({ theme, onSetTheme, onClearHistory }: SettingsProps) {
           ].map((item) => (
             <SettingsRow key={item.key} label={item.label} desc={item.desc}>
               <Toggle
+                label={item.label}
                 checked={settings.security[item.key]}
                 onChange={(v) => updateSecurity(item.key, v)}
               />
@@ -232,11 +232,11 @@ function SettingsSection({
   children: ReactNode
 }) {
   return (
-    <div className="rounded-xl bg-[var(--bg-card)] border border-[var(--border-color)] p-5 mb-4">
-      <div className="text-[10px] font-semibold tracking-widest text-[var(--text-muted)] uppercase mb-4">
+    <div className="settings-section">
+      <div className="settings-section-title">
         {title}
       </div>
-      <div className="flex flex-col gap-4">{children}</div>
+      <div className="settings-section-content">{children}</div>
     </div>
   )
 }
@@ -251,7 +251,7 @@ function SettingsRow({
   children: ReactNode
 }) {
   return (
-    <div className="flex items-center justify-between gap-4">
+    <div className="settings-row">
       <div>
         <div className="text-sm text-[var(--text-primary)]">{label}</div>
         <div className="text-xs text-[var(--text-muted)]">{desc}</div>
